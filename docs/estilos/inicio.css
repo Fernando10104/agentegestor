@@ -947,9 +947,9 @@ textarea:focus {
   color: #22c55e;
 }
 
-.metric-contactos .metric-icon {
-  background: rgba(60, 131, 246, 0.2);
-  color: #3c83f6;
+.metric-carpetas .metric-icon {
+  background: rgba(99, 102, 241, 0.2);
+  color: #6366f1;
 }
 
 .metric-meta .metric-icon {

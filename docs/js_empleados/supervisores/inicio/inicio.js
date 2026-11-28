@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '../../../js/config.js';
 import { verificarToken } from '../../../js/componentes/verificarToken.js';
-import {svg_grupo,svg_contactos,svg_logrado,svg_meta,svg_circulo } from '../../../src/svg/svg.js';
+import {svg_grupo,svg_carpetas,svg_logrado,svg_meta,svg_circulo } from '../../../src/svg/svg.js';
 
 async function cargarTopAsesores() {
   try {
@@ -170,10 +170,10 @@ export async function mostrarInicio() {
         <div class="metric-value">${formatearMoneda(data.meta_grupo)}</div>
         </div>
         
-        <div class="metric-card metric-contactos">
-        <div class="metric-icon">${svg_contactos}</div>
-        <h3>CONTACTOS</h3>
-        <div class="metric-value">${data.contactos || 0}</div>
+        <div class="metric-card metric-carpetas">
+        <div class="metric-icon">${svg_carpetas}</div>
+        <h3>CARPETAS DEL MES</h3>
+        <div class="metric-value">${data.carpetas || 0}</div>
         </div>
         
         <div class="metric-card metric-meta">

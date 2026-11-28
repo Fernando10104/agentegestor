@@ -50,9 +50,6 @@ document.addEventListener("DOMContentLoaded", () => {
             // mostrarConfiguracion(); // Comentado porque no existe la función
         });
     }
-
-    // Mostrar dashboard inicial
-    mostrarInicio();
 });
 
 export function mostrarDashboardIngresos() {

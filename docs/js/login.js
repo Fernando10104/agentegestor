@@ -72,26 +72,35 @@ document.getElementById("login-form").addEventListener("submit", async function 
 
             // Cargar los datos del usuario (id, nombre, imagen) ANTES de redirigir,
             // para que la página destino los tenga disponibles al renderizar.
-            try {
-                const verificar = await fetch(`${URL_api}/verificar-token`, {
-                    method: "GET",
-                    headers: {
-                        "Authorization": `Bearer ${token}`,
-                        "Content-Type": "application/json"
-                    }
-                });
+            const usuario = data.usuario;
+            if (usuario && usuario.id_usuario) {
+                // El backend ya devuelve los datos del usuario: no hace falta otro round-trip
+                localStorage.setItem("id_usuario", usuario.id_usuario);
+                localStorage.setItem("nombre_usuario", usuario.nombre);
+                localStorage.setItem("superior", usuario.superior);
+                localStorage.setItem("url_imagen", usuario.url_imagen || "");
+            } else {
+                try {
+                    const verificar = await fetch(`${URL_api}/verificar-token`, {
+                        method: "GET",
+                        headers: {
+                            "Authorization": `Bearer ${token}`,
+                            "Content-Type": "application/json"
+                        }
+                    });
 
-                if (verificar.ok) {
-                    const usuario = (await verificar.json()).usuario;
-                    localStorage.setItem("id_usuario", usuario.id_usuario);
-                    localStorage.setItem("nombre_usuario", usuario.nombre);
-                    localStorage.setItem("superior", usuario.superior);
-                    localStorage.setItem("url_imagen", usuario.url_imagen || "");
-                } else {
-                    console.warn("No se pudieron cargar los datos del usuario en el login.");
+                    if (verificar.ok) {
+                        const usuarioLogin = (await verificar.json()).usuario;
+                        localStorage.setItem("id_usuario", usuarioLogin.id_usuario);
+                        localStorage.setItem("nombre_usuario", usuarioLogin.nombre);
+                        localStorage.setItem("superior", usuarioLogin.superior);
+                        localStorage.setItem("url_imagen", usuarioLogin.url_imagen || "");
+                    } else {
+                        console.warn("No se pudieron cargar los datos del usuario en el login.");
+                    }
+                } catch (error) {
+                    console.warn("No se pudieron cargar los datos del usuario en el login:", error);
                 }
-            } catch (error) {
-                console.warn("No se pudieron cargar los datos del usuario en el login:", error);
             }
 
             const rol = data.rol;
