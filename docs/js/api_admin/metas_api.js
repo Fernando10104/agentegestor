@@ -53,6 +53,9 @@ export function cargarMetas(mes = null, anio = null) {
             const totalComisionFormateada = (meta.total_comision_asesor !== undefined && meta.total_comision_asesor !== null)
                 ? meta.total_comision_asesor.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".")
                 : 'Sin comisión';
+            const nombreUsuario = meta.estado === 'DESACTIVADO'
+                ? `${meta.nombre || 'Sin nombre'} (Inactivo)`
+                : (meta.nombre || 'Sin nombre');
 
             row.innerHTML = `
                 <td class="acciones">
@@ -60,7 +63,7 @@ export function cargarMetas(mes = null, anio = null) {
                 </td>
                 <td>${meta.id_meta || 'N/A'}</td>
                 <td class="meta-usuario">${meta.usuario || 'Sin usuario'}</td>
-                <td class="meta-nombre">${meta.nombre || 'Sin nombre'}</td>
+                <td class="meta-nombre">${nombreUsuario}</td>
                 <td class="meta-personal">${metaPersonalFormateada}</td>
                 <td class="meta-total-comision">${totalComisionFormateada}</td>
                 <td class="meta-cumplimiento">
@@ -309,10 +312,13 @@ export async function cargarListaUsuariosporGrupoId(grupoId, mes, anio) {
             (data.usuarios || []).forEach(usuario => {
                 const carpetas = conteoPorAsesor[String(usuario.id_usuario)] || 0;
                 const totalComision = Number(usuario.total_comision || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+                const nombreUsuario = usuario.estado === 'DESACTIVADO'
+                    ? `${usuario.nombre} (Inactivo)`
+                    : usuario.nombre;
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td>${usuario.usuario}</td>
-                    <td>${usuario.nombre}</td>
+                    <td>${nombreUsuario}</td>
                     <td>${totalComision}</td>
                     <td>${carpetas}</td>
                 `;

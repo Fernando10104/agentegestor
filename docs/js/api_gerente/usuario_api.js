@@ -168,6 +168,11 @@ export async function mostrarEditarUsuario(id) {
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="motivo-estado-editar">Motivo del cambio de estado</label>
+                    <textarea id="motivo-estado-editar" rows="2"></textarea>
+                </div>
+
 
                 <div class="modal-footer">
                     <button type="button" class="cancel-btn" onclick="cerrarModalEditarUsuario()">Cancelar</button>
@@ -233,6 +238,8 @@ export function BuscarUsuarioPorId(id) {
         document.getElementById('correo-editar').value = usuario.correo || '';
         document.getElementById('password-editar').value = ''; // No llenar la contraseña por seguridad
         document.getElementById('estado-editar').value = usuario.estado || '';
+        document.getElementById('estado-editar').dataset.estadoOriginal = usuario.estado || '';
+        document.getElementById('motivo-estado-editar').value = '';
         document.getElementById('fecha-ingreso-editar').value = usuario.fecha_ingreso || '';
         
         // Verificar si el usuario es supervisor o administrativa
@@ -275,6 +282,8 @@ export function guardarEditarUsuario(id_usuario) {
     const password = document.getElementById('password-editar').value;
     const grupo = document.getElementById('grupos-editar').value; // Agregar grupo
     const estado = document.getElementById('estado-editar').value; // Agregar estado
+    const estadoOriginal = document.getElementById('estado-editar').dataset.estadoOriginal || '';
+    const motivoCambioEstado = document.getElementById('motivo-estado-editar').value.trim();
     const fechaIngreso = document.getElementById('fecha-ingreso-editar').value;
     
     const url = `${API_BASE_URL}/usuarios/${id}`;
@@ -292,6 +301,10 @@ export function guardarEditarUsuario(id_usuario) {
         estado: estado // Agregar estado a los datos
 
     };
+
+    if (estado !== estadoOriginal) {
+        datos.motivo_cambio_estado = motivoCambioEstado;
+    }
 
     // Agregar fecha de ingreso solo si se proporcionó
     if (fechaIngreso) {
@@ -399,10 +412,14 @@ export function EliminarUsuario(id) {
 
     modal.innerHTML = `
         <div >
-            <h2>Eliminar Usuario</h2>
-            <p>¿Está seguro que desea eliminar este usuario?</p>
+            <h2>Desactivar Usuario</h2>
+            <p>El usuario quedará desactivado y se conservarán sus datos históricos.</p>
+            <div class="form-group">
+                <label for="motivo-desactivacion">Motivo (opcional)</label>
+                <textarea id="motivo-desactivacion" rows="2"></textarea>
+            </div>
             <div class="btns">
-                <button id="confirmar-eliminar-usuario" class="btn-confirmar">Eliminar</button>
+                <button id="confirmar-eliminar-usuario" class="btn-confirmar">Desactivar</button>
                 <button id="cancelar-eliminar-usuario" class="btn-cancelar">Cancelar</button>
             </div>
         </div>
@@ -414,7 +431,11 @@ export function EliminarUsuario(id) {
     };
 
     document.getElementById('confirmar-eliminar-usuario').onclick = function() {
-        const url = `${API_BASE_URL}/usuarios/${id}`;
+        const url = new URL(`${API_BASE_URL}/usuarios/${id}`);
+        const motivo = document.getElementById('motivo-desactivacion').value.trim();
+        if (motivo) {
+            url.searchParams.set('motivo', motivo);
+        }
         const token = localStorage.getItem('token');
         fetch(url, {
             method: 'DELETE',
@@ -429,7 +450,7 @@ export function EliminarUsuario(id) {
             return response.json();
         })
         .then(data => {
-            showDialog('success', 'Usuario eliminado correctamente');
+            showDialog('success', 'Usuario desactivado correctamente');
             document.body.removeChild(modal);
             CargarUsuarios();
         })

@@ -379,8 +379,11 @@ async function cambiarGrupos() {
 
     // Procesar cada usuario del grupo
     usuariosGrupo.forEach(usuario => {
-      empleados.push(usuario.nombre);
-      logrados.push(usuario.total_comision_asesor || 0);
+        const nombreUsuario = usuario.estado === 'DESACTIVADO'
+            ? `${usuario.nombre} (Inactivo)`
+            : usuario.nombre;
+        empleados.push(nombreUsuario);
+        logrados.push(usuario.total_comision_asesor || 0);
 
       // Buscar la meta personal del usuario en dataMetas
       const metaUsuario = dataMetas.find(meta => meta.usuario === usuario.usuario);

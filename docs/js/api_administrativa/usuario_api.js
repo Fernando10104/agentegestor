@@ -163,6 +163,11 @@ export async function mostrarEditarUsuario(id) {
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="motivo-estado-editar">Motivo del cambio de estado</label>
+                    <textarea id="motivo-estado-editar" rows="2"></textarea>
+                </div>
+
 
                 <div class="modal-footer">
                     <button type="button" class="cancel-btn" onclick="cerrarModalEditarUsuario()">Cancelar</button>
@@ -229,6 +234,8 @@ export function BuscarUsuarioPorId(id) {
         document.getElementById('correo-editar').value = usuario.correo || '';
         document.getElementById('password-editar').value = ''; // No llenar la contraseña por seguridad
         document.getElementById('estado-editar').value = usuario.estado || '';
+        document.getElementById('estado-editar').dataset.estadoOriginal = usuario.estado || '';
+        document.getElementById('motivo-estado-editar').value = '';
         document.getElementById('fecha-ingreso-editar').value = usuario.fecha_ingreso || '';
         
         // Verificar si el usuario es supervisor
@@ -272,6 +279,8 @@ export function guardarEditarUsuario(id_usuario) {
     const password = document.getElementById('password-editar').value;
     const grupo = document.getElementById('grupos-editar').value; // Agregar grupo
     const estado = document.getElementById('estado-editar').value; // Agregar estado
+    const estadoOriginal = document.getElementById('estado-editar').dataset.estadoOriginal || '';
+    const motivoCambioEstado = document.getElementById('motivo-estado-editar').value.trim();
     const fechaIngreso = document.getElementById('fecha-ingreso-editar').value;
     
     const url = `${API_BASE_URL}/usuarios/${id}`;
@@ -287,6 +296,10 @@ export function guardarEditarUsuario(id_usuario) {
         id_grupo: grupo, // Agregar grupo a los datos
         estado: estado // Agregar estado a los datos
     };
+
+    if (estado !== estadoOriginal) {
+        datos.motivo_cambio_estado = motivoCambioEstado;
+    }
 
     // superior solo se envía si tiene valor
     if (supervisor !== '' && supervisor !== null && supervisor !== undefined) {
